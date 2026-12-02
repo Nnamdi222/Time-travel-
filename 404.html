@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time-Travel Historians</title>
+<style>
+:root{--bg:#1d2a44;--bg2:#16203a;--paper:#f3e6c4;--paper2:#e8d5a3;--ink:#2e2110;--gold:#d6a62c;--lapis:#2c4f9e;--ok:#2e7d4f;--no:#a63a2b;--sub:#5b4a2c}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 20% 0,#2c3d63,var(--bg) 55%,var(--bg2));color:#f6ecd0;font:17px/1.55 Georgia,"Palatino Linotype",serif;min-height:100vh;padding-top:env(safe-area-inset-top,0)}
+header{text-align:center;padding:26px 16px 10px}
+header h1{margin:0;font-size:2.2rem;color:var(--gold);text-shadow:2px 2px 0 #0008}
+header p{margin:6px auto 0;max-width:560px}
+.hud{position:sticky;top:0;z-index:5;background:#0e1730ee;border-bottom:3px solid var(--gold);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 16px;font-family:"Trebuchet MS",sans-serif;font-weight:700}
+main{max-width:740px;margin:0 auto;padding:14px 16px 50px}
+.line{display:flex;justify-content:space-between;position:relative;margin:14px 6px 18px;font:700 .78rem "Trebuchet MS",sans-serif;text-align:center}
+.line:before{content:"";position:absolute;left:4%;right:4%;top:11px;height:4px;background:var(--gold);border-radius:2px}
+.line span{position:relative;flex:1}
+.line i{display:block;width:22px;height:22px;margin:0 auto 4px;border-radius:50%;background:var(--bg);border:4px solid var(--gold)}
+.line .on i{background:var(--gold)}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+nav button{flex:1 1 130px;border:3px solid var(--gold);background:var(--bg2);color:#f6ecd0;border-radius:12px;padding:10px 6px;font:700 .95rem "Trebuchet MS",sans-serif;cursor:pointer}
+nav button[aria-selected=true]{background:var(--gold);color:var(--ink)}
+.scroll{background:var(--paper);color:var(--ink);border:4px double #8a6a2b;border-radius:10px;padding:18px;margin-bottom:16px;box-shadow:0 6px 0 #0006}
+h2{margin:0;font-size:1.5rem}
+.meta{color:var(--sub);font-style:italic;margin:2px 0 10px}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px;font:700 .82rem "Trebuchet MS",sans-serif}
+.badges span{background:var(--lapis);color:#fff;border-radius:20px;padding:3px 10px}
+.vocab{background:var(--paper2);border-radius:8px;padding:8px 12px;font-size:.93rem;margin:10px 0}
+.art{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--paper2);border:3px dashed #8a6a2b;color:var(--ink);border-radius:10px;padding:12px;margin:8px 0;font:inherit;cursor:pointer}
+.art .ic{font-size:2rem;line-height:1}
+.art .rev{display:none;margin-top:4px;color:#3b2c14}
+.art.open{border-style:solid;background:#fff6dc}.art.open .rev{display:block}
+.q{margin-top:16px;font-weight:700}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border-radius:10px;border:3px solid #b79a5b;background:#fff9e8;color:var(--ink);font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--lapis)}
+.opt.right{border-color:var(--ok);background:#d9f0de}
+.opt.wrong{border-color:var(--no);background:#f6d9d3}
+.fb{min-height:1.4em;font-size:.95rem;color:var(--sub);font-style:italic}
+select{font:inherit;padding:6px;border-radius:8px;border:3px solid #b79a5b;background:#fff9e8;color:var(--ink);max-width:100%;margin:3px 0}
+table{width:100%}td{padding:5px 3px}
+.btn{background:var(--lapis);color:#fff;border:0;border-radius:10px;padding:11px 18px;font:700 1rem "Trebuchet MS",sans-serif;cursor:pointer;margin-top:12px;box-shadow:0 3px 0 #14275a}
+.out{background:#fff6dc;border-left:6px solid var(--gold);padding:12px;border-radius:6px;margin-top:12px;min-height:3em}
+.flash{animation:fl .7s}
+@keyframes fl{0%{filter:brightness(2.2);transform:scale(.97)}100%{filter:none;transform:none}}
+@media (prefers-reduced-motion:reduce){.flash{animation:none}}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+<h1>⏳ Time-Travel Historians</h1>
+<p>Your time machine is ready! Visit three moments in the past, dig up the evidence, and solve the mystery: <em>how do crises change the world?</em></p>
+</header>
+<div class="hud"><span id="rank">🔰 Rank: Apprentice</span><span id="score">⭐ 0 points</span></div>
+<main>
+<div class="line" id="line"></div>
+<nav id="tabs" role="tablist"></nav>
+<div id="stage"></div>
+</main>
+<script>
+const cases=[
+{t:"Mission 1: Ancient Greece",ic:"🏺",when:"About 700 BCE",where:"Boeotia, Greece",crisis:"Hard times on the farm",src:"Hesiod, a farmer-poet",
+vocab:"Almanac: a guide to what to do and when. Survive: to stay alive through danger.",
+clues:[["📜","Who wrote it?","Hesiod was a farmer, not a king. He wrote advice for other farmers, so we hear from an everyday person."],
+["🌾","What was his advice?","Plan ahead, work at the right time of year, and store food. One bad season could mean hunger."],
+["🧭","Why does it matter?","It shows how regular families handled hard times when there was little help besides each other."]],
+qs:[["What does Hesiod's writing mostly show us?",["How everyday people got through hard times","A king's battle plan","A list of city laws"],0,"Yes! It is about daily survival."],
+["Why did farmers need this advice?",["They were bored","One bad season could leave them hungry","The army made them read it"],1,"Right. Mistakes were costly back then."]]},
+{t:"Mission 2: Ancient Rome",ic:"🏛️",when:"133 BCE (written about 100 CE)",where:"Rome",crisis:"Farmers losing their land",src:"Plutarch, a Greek writer in the Roman Empire",
+vocab:"Reform: a change made to fix a problem. Estate: a very large piece of land.",
+clues:[["🚜","What was the problem?","Many small Roman farmers lost their land. Rich owners built huge estates worked by enslaved people."],
+["⚖️","What did a leader try?","Tiberius Gracchus wanted to give land to poorer citizens. That was a reform."],
+["⚔️","What happened next?","Powerful landowners fought back, the conflict turned violent, and Tiberius was killed."]],
+qs:[["How did Tiberius Gracchus respond to the crisis?",["He ignored it","He proposed land reforms","He moved to Greece"],1,"He tried to fix the cause of the problem."],
+["Why did the reforms cause a fight?",["Rich landowners would lose land and power","Farmers did not want land","Nobody noticed the problem"],0,"Fixing a problem can upset people who benefit from it."],
+["Plutarch wrote over 200 years later. What should a historian remember?",["He saw it all himself","He may rely on other writers and add his own views","His writing is useless"],1,"Good thinking! Always ask who wrote it and when."]]},
+{t:"Mission 3: The Mongol Invasions",ic:"🐎",when:"Early 1200s CE",where:"Mosul (now Iraq)",crisis:"Invasion and war",src:"Ibn al-Athir, a historian",
+vocab:"Invasion: when an army enters another land to take it over. Upheaval: a big, sudden change.",
+clues:[["✍️","Who wrote it?","Ibn al-Athir was a historian who lived in Mosul while Mongol armies attacked nearby lands."],
+["😨","How does he feel?","He found the destruction so shocking that he hesitated to write about it at all."],
+["🗺️","What changed?","Cities were damaged, people fled, and communities across the Islamic world faced big changes."]],
+qs:[["What kind of crisis is this?",["A famine caused by weather","An invasion and war","An argument over land reform"],1,"Yes! Armies from outside caused it."],
+["Why should we think about how the author felt?",["Fear and sadness can shape how someone tells a story","Feelings never matter in history","He was a Mongol general"],0,"Exactly. Sources show real experiences, but also a point of view."]]}
+];
+const ranks=[[0,"🔰 Apprentice"],[50,"⛏️ Digger"],[100,"🏺 Archaeologist"],[160,"👑 Master Historian"]];
+let pts=0,cur=0,done={};const tabs=document.getElementById("tabs"),stage=document.getElementById("stage");
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function add(n){pts+=n;document.getElementById("score").textContent="⭐ "+pts+" points";let r=ranks[0][1];ranks.forEach(x=>{if(pts>=x[0])r=x[1]});document.getElementById("rank").textContent="Rank: "+r}
+function drawLine(){const L=[["700 BCE","Greece"],["133 BCE","Rome"],["1200s CE","Mosul"],["Today","Your claim"]];document.getElementById("line").innerHTML=L.map((l,i)=>`<span class="${i===cur?"on":""}"><i></i>${l[0]}<br>${l[1]}</span>`).join("")}
+function drawTabs(){tabs.innerHTML="";["Mission 1","Mission 2","Mission 3","Final Case"].forEach((n,i)=>{const b=document.createElement("button");b.textContent=(i<3?cases[i].ic+" ":"🔎 ")+n;b.setAttribute("role","tab");b.setAttribute("aria-selected",i===cur);b.onclick=()=>{cur=i;show()};tabs.appendChild(b)})}
+function show(){drawTabs();drawLine();stage.innerHTML="";cur<3?mission(cases[cur],cur):finalCase();stage.firstChild.classList.add("flash");window.scrollTo({top:0,behavior:"smooth"})}
+function mission(c,i){const d=document.createElement("div");d.className="scroll";
+d.innerHTML=`<h2>${c.ic} ${esc(c.t)}</h2><div class="meta">Source: ${esc(c.src)}</div>
+<div class="badges"><span>📅 ${esc(c.when)}</span><span>📍 ${esc(c.where)}</span><span>⚠️ ${esc(c.crisis)}</span></div>
+<div class="vocab"><strong>Word bank:</strong> ${esc(c.vocab)}</div><p>Tap each artifact to dig up a clue (+5 points).</p>`;
+c.clues.forEach(cl=>{const b=document.createElement("button");b.className="art";b.innerHTML=`<span class="ic">${cl[0]}</span><span><strong>${esc(cl[1])}</strong><div class="rev">${esc(cl[2])}</div></span>`;b.onclick=()=>{if(!b.classList.contains("open")){b.classList.add("open");add(5)}};d.appendChild(b)});
+c.qs.forEach(q=>{const w=document.createElement("div");w.innerHTML=`<div class="q">${esc(q[0])}</div>`;const fb=document.createElement("div");fb.className="fb";let tries=0,fin=false;
+q[1].forEach((o,oi)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;b.onclick=()=>{if(fin)return;tries++;if(oi===q[2]){b.classList.add("right");fin=true;add(tries===1?15:5);fb.textContent="Correct! "+q[3];w.querySelectorAll(".opt").forEach(x=>x.disabled=true)}else{b.classList.add("wrong");b.disabled=true;fb.textContent="Not quite. Check your clues and try again."}};w.appendChild(b)});
+w.appendChild(fb);d.appendChild(w)});
+const n=document.createElement("button");n.className="btn";n.textContent=i<2?"⏩ Travel to the next mission":"🔎 Go to the Final Case";n.onclick=()=>{cur=i+1;show()};d.appendChild(n);stage.appendChild(d)}
+function finalCase(){
+const ans=["Farmers working to survive","Leaders passing land reforms","People fleeing and rebuilding"];
+const rows=[["🏺 Hesiod"],["🏛️ Plutarch"],["🐎 Ibn al-Athir"]];
+const d=document.createElement("div");d.className="scroll";
+d.innerHTML=`<h2>🔎 The Final Case</h2><div class="meta">Put the evidence together like a real historian.</div><p><strong>Step 1:</strong> Match each source to the main response it shows (+10 each).</p><table id="m"></table><div class="fb" id="mf"></div>
+<p><strong>Step 2:</strong> Build your claim. A claim is your answer to the big question.</p>
+<div>Crises changed ancient and medieval societies because <select id="s1"><option>people had to adapt to survive</option><option>leaders tried to fix big problems</option><option>invasions destroyed old ways of life</option></select>. For example, in <select id="s2"><option>Hesiod's Greece</option><option>Plutarch's Rome</option><option>Ibn al-Athir's Mosul</option></select>, <select id="s3"><option>farmers planned ahead to avoid hunger</option><option>Tiberius Gracchus tried to give land back to farmers</option><option>communities faced destruction and had to rebuild</option></select>. This matters because it shows that <select id="s4"><option>a crisis can change daily life</option><option>leaders can shape what happens next</option><option>big events can have long-term effects</option></select>.</div>
+<button class="btn" id="go">📝 Build my claim (+20)</button><div class="out" id="out" aria-live="polite"></div>`;
+stage.appendChild(d);const m=d.querySelector("#m"),opts=ans.slice().sort().map(o=>`<option>${esc(o)}</option>`).join("");
+rows.forEach((r,i)=>{const tr=document.createElement("tr");tr.innerHTML=`<td><strong>${r[0]}</strong></td><td><select data-i="${i}"><option value="">Choose...</option>${opts}</select></td>`;m.appendChild(tr)});
+m.querySelectorAll("select").forEach(s=>s.onchange=()=>{const i=+s.dataset.i,f=d.querySelector("#mf");if(s.value===ans[i]){if(!done["m"+i]){done["m"+i]=1;add(10)}s.style.borderColor="var(--ok)";f.textContent="Great match!"}else{s.style.borderColor="var(--no)";f.textContent="Look back at that mission's clues."}});
+d.querySelector("#go").onclick=()=>{const v=id=>d.querySelector("#"+id).value;const t=`Crises changed ancient and medieval societies because ${v("s1")}. For example, in ${v("s2")}, ${v("s3")}. This matters because it shows that ${v("s4")}.`;const o=d.querySelector("#out");o.innerHTML="<strong>Your claim:</strong><br>"+esc(t)+"<br><br>Now write it in your notebook and add one detail from the source as proof.";if(!done.claim){done.claim=1;add(20)}if(pts>=160)o.innerHTML+="<p><strong>👑 You earned the title Master Historian!</strong></p>"}}
+show();
+</script>
+</body>
+</html>
